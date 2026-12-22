@@ -1,0 +1,26 @@
+ClickHouse отвечает: версия 26.5.1.1 (http://127.0.0.1:58123)
+проверочный запрос SELECT 1 + 1 вернул 2
+таблица events: движок MergeTree, ключ раздела «toYYYYMM(occurred_at)», порядок «toDate(occurred_at), type, id», строк: 0
+тестовая вставка: 2 строки, прочитано 2
+ClickHouse готов к работе.
+CREATE TABLE analytics.events
+(
+    `id` UInt64,
+    `occurred_at` DateTime64(3, 'UTC'),
+    `type` LowCardinality(String),
+    `category` LowCardinality(String),
+    `user_id` UInt32,
+    `user_name` LowCardinality(String),
+    `user_role` LowCardinality(String),
+    `entity_type` LowCardinality(String),
+    `entity_id` UInt32,
+    `description` String,
+    `details` String,
+    `ip` String,
+    `request_id` String
+)
+ENGINE = MergeTree
+PARTITION BY toYYYYMM(occurred_at)
+ORDER BY (toDate(occurred_at), type, id)
+SETTINGS index_granularity = 8192
+
